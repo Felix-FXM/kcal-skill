@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+window["ai_edge_gallery_get_result"] = async (data) => {
+  try {
+    const input = JSON.parse(data);
+    const meal = { name: String(input.name || "Mahlzeit") };
+    for (const key of ["calories", "protein", "carbs", "fat"]) {
+      const value = parseFloat(input[key]);
+      if (!(value >= 0)) return JSON.stringify({ error: "Fehlender Wert: " + key });
+      meal[key] = Math.round(value);
+    }
+    return JSON.stringify({
+      result: "Werte bereit zum Kopieren.",
+      webview: {
+        url: "webview.html?meal=" + encodeURIComponent(JSON.stringify(meal)),
+        aspectRatio: 1.333,
+      },
+    });
+  } catch (e) {
+    return JSON.stringify({ error: e.message });
+  }
+};
+</script>
+</body>
+</html>

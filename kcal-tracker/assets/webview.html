@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; padding: 14px; font: 16px system-ui; background: #10233f; color: #fff; }
+  textarea { width: 100%; box-sizing: border-box; font-size: 13px; }
+  button { width: 100%; padding: 12px; margin-top: 8px; border: 0; border-radius: 12px; font-size: 16px; }
+</style>
+</head>
+<body>
+  <strong id="name"></strong>
+  <p id="values"></p>
+  <textarea id="json" rows="3" readonly></textarea>
+  <button id="copy">Für den Tracker kopieren</button>
+<script>
+  const text = new URLSearchParams(location.search).get("meal") || "{}";
+  const meal = JSON.parse(text);
+  const $ = (id) => document.getElementById(id);
+  $("name").textContent = meal.name;
+  $("values").textContent =
+    `${meal.calories} kcal · ${meal.protein} g Protein · ${meal.carbs} g KH · ${meal.fat} g Fett`;
+  $("json").value = text;
+  $("copy").onclick = async () => {
+    $("json").select();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch { ok = document.execCommand("copy"); }
+    $("copy").textContent = ok ? "Kopiert" : "Bitte den Text oben von Hand kopieren";
+  };
+</script>
+</body>
+</html>
